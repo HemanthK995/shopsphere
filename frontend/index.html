@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopSphere</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#eef1ec;--card:#fbfcfa;--ink:#15231f;--muted:#5d6b66;--line:#d3dad2;--teal:#0f5c58;--teal-d:#0a423f;--tag:#f2b705;--bad:#a3342a;--good:#1f7a4d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px}
+button:hover{border-color:var(--ink)}
+button.primary{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+button.primary:hover{background:var(--teal-d)}
+:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+input{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);width:100%}
+header{display:flex;gap:16px;align-items:center;padding:14px 5vw;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
+.logo{font-size:22px;font-weight:700;color:var(--teal);cursor:pointer}
+header input{max-width:360px;margin-left:auto}
+nav{display:flex;gap:8px;align-items:center}
+main{padding:28px 5vw 60px;max-width:1200px;margin:0 auto}
+.intro{margin-bottom:20px}
+.intro h1{font-size:clamp(28px,4vw,44px);line-height:1.1;max-width:16ch}
+.intro p{color:var(--muted);margin:10px 0 0;max-width:52ch}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}
+.chip{border-radius:99px;padding:5px 14px;font-size:14px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.tile{height:130px;display:flex;align-items:center;justify-content:center;font-size:60px}
+.card .body{padding:14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card h3{font-size:17px}
+.cat{font-size:13px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;gap:8px}
+.price{background:var(--tag);color:#1b1500;font-weight:600;padding:3px 10px 3px 14px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}
+.low{font-size:12px;color:var(--bad)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+.badge{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:#dfe8e2}
+.badge.PAID{background:#d4ecdd;color:var(--good)}.badge.FAILED{background:#f3d6d2;color:var(--bad)}
+aside{position:fixed;top:0;right:0;height:100%;width:min(400px,100%);background:var(--card);border-left:1px solid var(--line);padding:20px;transform:translateX(100%);transition:transform .2s;z-index:10;display:flex;flex-direction:column}
+aside.open{transform:none}
+.items{flex:1;overflow:auto;margin:14px 0}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item .e{font-size:28px}.item .n{flex:1}
+.qty{display:flex;align-items:center;gap:6px}.qty button{padding:2px 9px}
+.modal{position:fixed;inset:0;background:rgba(21,35,31,.5);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modal.open{display:flex}
+.modal form{background:var(--card);padding:24px;border-radius:12px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;display:none;z-index:30}
+footer{border-top:1px solid var(--line);padding:16px 5vw;display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--bad)}.dot.up{background:var(--good)}
+.empty{color:var(--muted);padding:30px 0}
+@media (prefers-reduced-motion:reduce){aside{transition:none}}
+@media (max-width:640px){header{flex-wrap:wrap}header input{max-width:none;order:3;width:100%;margin:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="logo">ShopSphere</div>
+  <input id="search" type="search" placeholder="Search headphones, shoes, lamps" aria-label="Search products">
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<footer id="status">Checking services…</footer>
+
+<aside id="cart" aria-label="Your cart"></aside>
+<div class="modal" id="authModal">
+  <form id="authForm">
+    <h2 id="authTitle">Log in</h2>
+    <input id="aName" placeholder="Your name" autocomplete="name">
+    <input id="aEmail" type="email" placeholder="name@company.com" autocomplete="email" required>
+    <input id="aPass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" required>
+    <div class="err" id="authErr"></div>
+    <button class="primary" type="submit" id="authBtn">Log in</button>
+    <button type="button" id="authSwap">Create an account</button>
+    <button type="button" id="authClose">Cancel</button>
+  </form>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = (n) => '₹' + Number(n).toLocaleString('en-IN');
+const TINT = {Audio:'#dbe9f4',Computing:'#e4e0f2',Wearables:'#f4e0e0',Home:'#f6ecd2',Bags:'#dcebd9',Sports:'#d8eeea',Fashion:'#f2dde9',Stationery:'#ece5d8'};
+
+const S = { token: localStorage.getItem('token'), user: JSON.parse(localStorage.getItem('user') || 'null'),
+  products: [], cat: 'All', q: '', cart: [], view: 'shop', orders: [], notes: [], mode: 'login' };
+
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (S.token) headers.Authorization = 'Bearer ' + S.token;
+  const r = await fetch('/api' + path, { ...opts, headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401 && S.token) logout();
+  if (!r.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+  return data;
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', 3200); }
+
+function logout() {
+  S.token = null; S.user = null; S.cart = []; S.view = 'shop';
+  localStorage.removeItem('token'); localStorage.removeItem('user');
+  renderAll();
+}
+
+function renderNav() {
+  const count = S.cart.reduce((n, i) => n + i.qty, 0);
+  $('#nav').innerHTML = S.user
+    ? `<button data-go="shop">Shop</button><button data-go="orders">My orders</button>
+       <button id="cartBtn" class="primary">Cart (${count})</button><button id="out">Log out</button>`
+    : `<button id="inBtn" class="primary">Log in</button>`;
+  $('#nav').querySelectorAll('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
+  if ($('#cartBtn')) $('#cartBtn').onclick = openCart;
+  if ($('#out')) $('#out').onclick = logout;
+  if ($('#inBtn')) $('#inBtn').onclick = () => openAuth('login');
+}
+
+function renderShop() {
+  const cats = ['All', ...new Set(S.products.map((p) => p.category))];
+  const list = S.products.filter((p) => (S.cat === 'All' || p.category === S.cat) &&
+    p.name.toLowerCase().includes(S.q.toLowerCase()));
+  $('#main').innerHTML = `
+    <div class="intro"><h1>Everyday things, delivered fast.</h1>
+      <p>${S.user ? 'Welcome back, ' + esc(S.user.name) + '. ' : ''}Pick something, add it to your cart, and check out in a few taps.</p></div>
+    <div class="chips">${cats.map((c) => `<button class="chip ${c === S.cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    ${list.length ? `<div class="grid">${list.map((p) => `
+      <div class="card"><div class="tile" style="background:${TINT[p.category] || '#e5e9e3'}">${p.emoji}</div>
+        <div class="body"><h3>${esc(p.name)}</h3><div class="cat">${esc(p.category)}</div>
+          ${p.stock < 10 ? `<div class="low">Only ${p.stock} left</div>` : ''}
+          <div class="row"><span class="price">${inr(p.price)}</span>
+            <button class="primary" data-add="${p.id}" ${p.stock === 0 ? 'disabled' : ''}>${p.stock === 0 ? 'Sold out' : 'Add to cart'}</button></div></div></div>`).join('')}</div>`
+      : '<div class="empty">No products match that search. Try another word.</div>'}`;
+  $('#main').querySelectorAll('[data-cat]').forEach((b) => b.onclick = () => { S.cat = b.dataset.cat; renderShop(); });
+  $('#main').querySelectorAll('[data-add]').forEach((b) => b.onclick = () => changeQty(Number(b.dataset.add), 1, true));
+}
+
+async function renderOrders() {
+  $('#main').innerHTML = '<div class="intro"><h1>My orders</h1></div><div id="ol">Loading…</div>';
+  try {
+    [S.orders, S.notes] = await Promise.all([api('/orders'), api('/notifications')]);
+  } catch (e) { $('#ol').textContent = e.message; return; }
+  $('#ol').innerHTML = (S.orders.length ? S.orders.map((o) => `
+    <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center">
+      <h3>Order #${o.id}</h3><span class="badge ${o.status}">${o.status}</span></div>
+      <p style="color:var(--muted);margin:6px 0">${new Date(o.created_at).toLocaleString()}</p>
+      <div>${o.items.map((i) => `${i.emoji} ${esc(i.name)} × ${i.qty}`).join('<br>')}</div>
+      <p style="margin:10px 0 0"><strong>${inr(o.total)}</strong></p></div>`).join('')
+    : '<div class="empty">No orders yet. Your first one will show up here.</div>') +
+    `<h2 style="margin:24px 0 10px">Messages sent to you</h2>` +
+    (S.notes.length ? S.notes.map((n) => `<div class="panel"><strong>${esc(n.channel)}</strong> to ${esc(n.to)}<br>${esc(n.text)}</div>`).join('')
+      : '<div class="empty">Order confirmations will appear here.</div>');
+}
+
+function renderCart() {
+  const total = S.cart.reduce((n, i) => n + i.price * i.qty, 0);
+  $('#cart').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h2>Your cart</h2><button id="cx">Close</button></div>
+    <div class="items">${S.cart.length ? S.cart.map((i) => `
+      <div class="item"><span class="e">${i.emoji}</span><div class="n">${esc(i.name)}<div class="cat">${inr(i.price)}</div></div>
+      <div class="qty"><button data-q="${i.productId}" data-d="-1" aria-label="Remove one">−</button>${i.qty}
+      <button data-q="${i.productId}" data-d="1" aria-label="Add one">+</button></div></div>`).join('')
+      : '<div class="empty">Your cart is empty. Add something from the shop.</div>'}</div>
+    <div style="display:flex;justify-content:space-between;font-weight:600;margin-bottom:12px"><span>Total</span><span>${inr(total)}</span></div>
+    <button class="primary" id="checkout" ${S.cart.length ? '' : 'disabled'}>Place order</button>`;
+  $('#cx').onclick = () => $('#cart').classList.remove('open');
+  $('#cart').querySelectorAll('[data-q]').forEach((b) => b.onclick = () => changeQty(Number(b.dataset.q), Number(b.dataset.d), false));
+  $('#checkout').onclick = checkout;
+}
+
+function openCart() { renderCart(); $('#cart').classList.add('open'); }
+function go(v) { S.view = v; v === 'orders' ? renderOrders() : renderShop(); }
+function renderAll() { renderNav(); S.view === 'orders' && S.user ? renderOrders() : renderShop(); renderCart(); }
+
+async function changeQty(id, d, fromShop) {
+  if (!S.user) return openAuth('login');
+  try {
+    S.cart = await api('/cart/items', { method: 'POST', body: { productId: id, qty: d } });
+    renderNav(); renderCart();
+    if (fromShop) toast('Added to your cart');
+  } catch (e) { toast(e.message); }
+}
+
+async function checkout() {
+  const b = $('#checkout'); b.disabled = true; b.textContent = 'Placing order…';
+  try {
+    const o = await api('/orders', { method: 'POST' });
+    S.cart = []; $('#cart').classList.remove('open');
+    toast(`Order #${o.id} placed. Payment confirmed.`);
+    await loadProducts(); S.view = 'orders'; renderAll();
+  } catch (e) { toast(e.message); renderCart(); }
+}
+
+function openAuth(mode) {
+  S.mode = mode; const reg = mode === 'register';
+  $('#authTitle').textContent = reg ? 'Create your account' : 'Log in';
+  $('#authBtn').textContent = reg ? 'Create account' : 'Log in';
+  $('#authSwap').textContent = reg ? 'I already have an account' : 'Create an account';
+  $('#aName').style.display = reg ? '' : 'none'; $('#authErr').textContent = '';
+  $('#authModal').classList.add('open');
+}
+$('#authSwap').onclick = () => openAuth(S.mode === 'login' ? 'register' : 'login');
+$('#authClose').onclick = () => $('#authModal').classList.remove('open');
+$('#authForm').onsubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const body = { email: $('#aEmail').value, password: $('#aPass').value };
+    if (S.mode === 'register') body.name = $('#aName').value;
+    const r = await api('/auth/' + S.mode, { method: 'POST', body });
+    S.token = r.token; S.user = r.user;
+    localStorage.setItem('token', r.token); localStorage.setItem('user', JSON.stringify(r.user));
+    $('#authModal').classList.remove('open');
+    S.cart = await api('/cart'); renderAll(); toast('Welcome, ' + r.user.name);
+  } catch (err) { $('#authErr').textContent = err.message; }
+};
+
+$('#logo').onclick = () => go('shop');
+$('#search').oninput = (e) => { S.q = e.target.value; if (S.view === 'shop') renderShop(); };
+
+async function loadProducts() { S.products = await api('/products'); }
+
+async function loadStatus() {
+  try {
+    const h = await api('/health');
+    $('#status').innerHTML = Object.entries(h).map(([k, v]) => `<span><i class="dot ${v ? 'up' : ''}"></i>${k}</span>`).join('');
+  } catch { $('#status').textContent = 'Gateway is unreachable.'; }
+}
+
+(async () => {
+  try { await loadProducts(); } catch { $('#main').innerHTML = '<div class="empty">The shop is starting up. Refresh in a few seconds.</div>'; }
+  if (S.token) { try { S.cart = await api('/cart'); } catch {} }
+  renderAll(); loadStatus(); setInterval(loadStatus, 15000);
+})();
+</script>
+</body>
+</html>

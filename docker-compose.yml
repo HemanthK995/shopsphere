@@ -1,0 +1,84 @@
+services:
+  postgres:
+    build: ./db
+    environment:
+      POSTGRES_PASSWORD: shopsphere
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  auth:
+    build: ./auth
+    environment:
+      DATABASE_URL: postgres://postgres:shopsphere@postgres:5432/authdb
+      JWT_SECRET: change-me-in-production
+    depends_on: { postgres: { condition: service_healthy } }
+
+  product:
+    build: ./product
+    environment:
+      DATABASE_URL: postgres://postgres:shopsphere@postgres:5432/productdb
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  cart:
+    build: ./cart
+    environment:
+      REDIS_URL: redis://redis:6379
+      PRODUCT_URL: http://product:3002
+    depends_on: [product, redis]
+
+  payment:
+    build: ./payment
+    environment:
+      DATABASE_URL: postgres://postgres:shopsphere@postgres:5432/paymentdb
+    depends_on: { postgres: { condition: service_healthy } }
+
+  order:
+    build: ./order
+    environment:
+      DATABASE_URL: postgres://postgres:shopsphere@postgres:5432/orderdb
+      REDIS_URL: redis://redis:6379
+      CART_URL: http://cart:3003
+      PRODUCT_URL: http://product:3002
+      PAYMENT_URL: http://payment:3005
+    depends_on: [cart, product, payment]
+
+  notification:
+    build: ./notification
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on: { redis: { condition: service_healthy } }
+
+  gateway:
+    build: ./gateway
+    environment:
+      JWT_SECRET: change-me-in-production
+      AUTH_URL: http://auth:3001
+      PRODUCT_URL: http://product:3002
+      CART_URL: http://cart:3003
+      ORDER_URL: http://order:3004
+      PAYMENT_URL: http://payment:3005
+      NOTIFICATION_URL: http://notification:3006
+    depends_on: [auth, product, cart, order, payment, notification]
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on: [gateway]
+
+volumes:
+  pgdata:
